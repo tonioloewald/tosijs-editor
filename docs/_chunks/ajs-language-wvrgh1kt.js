@@ -12,4 +12,3 @@ import{A,r,O,n,j,i,me,Y}from"./index-gaxnyz6r.js";import{be,Oe,ye}from"./index-r
 `:""}${x}: e.g. ${S}`}}u.push(i(`${b}(${H})`,{label:b,type:"function",detail:`(${U}) -> ${_}`,info:T||void 0,boost:2}))}}if(u.length===0)return null;return{from:l.from,options:u,validFor:/^[\w$]*$/}}catch(l){return console.warn("TJS autocomplete error:",l),null}}}function Fe(t={}){return[Y({jsx:t.jsx,typescript:t.typescript}),ee,te,ae,me({override:[he(t.autocomplete||{})],activateOnTyping:!0})]}export{Fe as tjsEditorExtension};
 
 //# debugId=3940D8C68FC1230A64756E2164756E21
-//# sourceMappingURL=ajs-language-wvrgh1kt.js.map
