@@ -67,7 +67,7 @@
     "prettier": "^2",
     "tjs-lang": "^0.13.1",
     "tosijs": "^1.10.13",
-    "tosijs-ui": "^1.16.41",
+    "tosijs-ui": "^1.20.2",
     "typescript": "^5.9.3"
   },
   "overrides": {

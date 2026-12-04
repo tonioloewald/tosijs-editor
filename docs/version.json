@@ -1,7 +1,7 @@
 {
-  "generator": "1.16.41",
+  "generator": "1.20.2",
   "site": "tosijs-styled-editor",
-  "commit": "647d18d",
-  "commitTime": "2026-10-31T23:30:15+02:00",
-  "contentHash": "439ca406be2d7a30"
+  "commit": "f9bf2df",
+  "commitTime": "2026-12-04T15:34:31+02:00",
+  "contentHash": "5d43bc43838e9006"
 }

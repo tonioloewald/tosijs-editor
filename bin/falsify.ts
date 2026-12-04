@@ -380,6 +380,22 @@ const MUTATIONS: Mutation[] = [
     expect: ['chrome alone', 'keeps the undo history'],
   },
   {
+    /*
+    A DISPLAY-ONLY fence must stay display-only, and only the browser can say
+    so: examples are inserted client-side, so a parse of the built output finds
+    nothing. tosijs-ui 1.16.41 executed `xml` fences whose content is markup,
+    which put two stray live examples on the home page — one of them injecting
+    an illustrative `<style>` into the page — with this lane fully green,
+    because "no fence fails" cannot see a fence that became an example.
+    */
+    name: 'a display-only fence does not become a live example',
+    file: 'README.md',
+    find: '\u0060\u0060\u0060xml\n<ul class="editor-table"',
+    replace: '\u0060\u0060\u0060html\n<ul class="editor-table"',
+    expect: ['has exactly the live examples it should'],
+    lane: 'browser',
+  },
+  {
     // And the tempting fix for that one, which stops the growth by never
     // re-wiring anything: a moved editor is then dead to mouse and touch,
     // because `detach()` took the Selectable's listeners off on the way out.
@@ -411,9 +427,7 @@ if (chosen.length === 0) {
 // the second run in a row refused with "commit or stash first", advice that
 // commits generated churn, which is exactly what invalidates the release
 // attestation. Nothing uncommitted is at risk: `docs/` holds no authored work.
-const dirty = (
-  await $`git status --porcelain -- . :!docs`.quiet()
-).stdout
+const dirty = (await $`git status --porcelain -- . :!docs`.quiet()).stdout
   .toString()
   .trim()
 if (dirty) {
@@ -514,7 +528,9 @@ try {
       outcomes.push({
         mutation,
         verdict: 'UNRUN',
-        detail: `the suite exited ${run.exitCode} without running a test — this says nothing about the guarantee:\n   ${output
+        detail: `the suite exited ${
+          run.exitCode
+        } without running a test — this says nothing about the guarantee:\n   ${output
           .trim()
           .split('\n')
           .slice(-4)
@@ -558,8 +574,8 @@ for (const o of outcomes) {
     o.verdict === 'caught'
       ? '✅'
       : o.verdict === 'STALE' || o.verdict === 'UNRUN'
-        ? '⚠️ '
-        : '❌'
+      ? '⚠️ '
+      : '❌'
   console.log(`${mark} ${o.mutation.name}`)
   console.log(`   ${o.detail}`)
 }

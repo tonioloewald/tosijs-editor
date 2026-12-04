@@ -1,18 +1,15 @@
-# tosijs-styled-editor v0.7.0
+# tosijs-styled-editor
 
-Rich text editor web component — no contentEditable, no execCommand, no browser selection APIs
+> Rich text editor web component — no contentEditable, no execCommand, no browser selection APIs
 
-- Docs: https://editor.tosijs.net
+Version 0.7.0.
+
+- Docs: https://editor.tosijs.net/
 - Source: https://github.com/tonioloewald/tosijs-editor
 - npm: https://www.npmjs.com/package/tosijs-styled-editor
 
-## Documentation
-
-Full documentation, with live code examples, is at the links below.
-
-Pages below are also available as plain markdown: append `index.md` to the URL
-(for example `/tosijs-styled-editor/index.md`).
-Prefer that if you only need the text. A page marked noindex has no markdown copy.
+Each link below is the page's markdown. Drop `index.md` from it for the HTML page, where the examples run.
+The whole corpus, as one markdown file: https://editor.tosijs.net/llms-full.txt
 
 Live examples run inline on the shared page by default (not sandboxed):
 each has its own `preview` element, but they share one tosijs module, so
@@ -21,11 +18,8 @@ deliberate (it shows tosi isolation and lets you drive demos via the global
 singleton). Namespace example state with unique top-level keys so examples
 don't clobber each other; the `iframe` attribute isolates DOM/CSS, not state.
 
-## Pages
+## Docs
 
-- https://editor.tosijs.net/tosijs-styled-editor/ — <tosijs-styled-editor>
-  `<tosijs-styled-editor>` is a rich text editor web component that **does not use**
-- https://editor.tosijs.net/ — A Rich Text Editor Component
-  A pure web-component. What it does **not** use:
-- https://editor.tosijs.net/right-to-left/ — Right-to-Left Text
-  Bidirectional text is where an editor that fakes its own selection either works or
+- [A Rich Text Editor Component](https://editor.tosijs.net/index.md): A pure web-component. What it does not use
+- [<tosijs-styled-editor>](https://editor.tosijs.net/tosijs-styled-editor/index.md): <tosijs-styled-editor> is a rich text editor web component that does not use contentEditable, execCommand, or browser selection/range APIs.
+- [Right-to-Left Text](https://editor.tosijs.net/right-to-left/index.md): Bidirectional text is where an editor that fakes its own selection either works or falls over. Selection here is resolved by measuring with Ranges — the…

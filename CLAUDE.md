@@ -83,6 +83,18 @@ to swap in a different sanitizer was EXECUTED on the home page, throwing
 `ReferenceError: editor is not defined`. The home page is built from README.md
 (`docPaths`), so README fences are live examples too — that is easy to forget
 while editing a README as prose.  ``javascript renders and does not run.
+  **And `xml` was NOT display-only until tosijs-ui 1.20.0** — measured by
+  flipping the dependency back and counting: on 1.16.41 the home page had THREE
+  live examples, the intended editor plus the two `xml` fences whose content is
+  markup (the `<style>` snippet and the grid-table snippet). So the page this
+  repo ships was injecting an illustrative `<style>` into itself and running a
+  bare `<ul>` as an example, for as long as those fences have existed, while the
+  rule written here said it could not. 1.20.0 reads fences with the page's own
+  renderer and the count is 1. The lesson is not about `xml`: **a convention
+  that depends on another package's behaviour is a claim about a version**, and
+  this one was asserted in prose and checked by nothing. It is checked now —
+  `doc-fences.test.ts` asserts the example COUNT per page, and `bun run falsify`
+  flips a fence's language to prove the count can fail.
 - **Adjacent fences form ONE `<tosi-example>`; prose between them starts a new
   one.** Keep a `test` block next to the `html` it drives, or it builds its own
   editor and renders an empty box.

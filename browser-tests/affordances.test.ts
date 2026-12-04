@@ -306,7 +306,8 @@ beforeAll(async () => {
     const doc = ed.shadowRoot.querySelector('[part="doc"]')
     return doc.scrollHeight > doc.clientHeight + 50
   })
-  if (!scrolls) throw new Error('the doc does not scroll — the band tests would be vacuous')
+  if (!scrolls)
+    throw new Error('the doc does not scroll — the band tests would be vacuous')
 }, 120000)
 
 afterAll(async () => {

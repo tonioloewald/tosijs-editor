@@ -2474,14 +2474,10 @@ describe('TosijsStyledEditor', () => {
 
       expect(el.value).toBe(before)
       expect(el.parts.doc.children.length).toBe(blocksBefore)
-      expect(
-        el.parts.doc.querySelectorAll('.touch-affordances').length
-      ).toBe(1)
+      expect(el.parts.doc.querySelectorAll('.touch-affordances').length).toBe(1)
       expect(el.parts.doc.querySelectorAll('.sel-start').length).toBe(1)
       expect(el.parts.doc.querySelectorAll('.sel-end').length).toBe(1)
-      expect(
-        el.shadowRoot!.querySelectorAll('.touch-lozenge').length
-      ).toBe(1)
+      expect(el.shadowRoot!.querySelectorAll('.touch-lozenge').length).toBe(1)
       // The bounds belong in the text, never inside the affordances div.
       expect(el.parts.doc.querySelector('.touch-affordances .sel-start')).toBe(
         null

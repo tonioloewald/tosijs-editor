@@ -39,6 +39,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **tosijs-ui 1.16.41 → 1.20.2.** No API change was needed here: of 1.20.0's four
+  breaking changes (`<tosi-crud>.remove()` → `deleteRecord()`, `createDocBrowser()`
+  defaulting to `routing: 'memory'`, `tosijs-ui/doc-system/site/*` closed,
+  `<tosi-tabs>.onCloseTab` removed) this package uses none, and it uses no `xin*`
+  name, so nothing warns. Peer ranges are unchanged. It brings two upstream
+  security fixes worth having on a doc site: tooltips and the default
+  `text/html` drop both sanitize now, where a `title` holding user text was
+  previously written through `innerHTML`.
+  `dist/index.js` grows 83.1 → 84.4 kB gzip (+1.3 kB) and `dist/module.js` does
+  not change, since its peers are external.
+- `tosijs` refreshed within its existing range, 1.10.10 → 1.10.13.
 - `dist/index.js` (the IIFE, which bundles its peers) grows **79.6 → 82.8 kB
   gzipped, +3.2 kB (+4.0%)** from the tosijs-ui upgrade, measured against a
   build of the previous tree. **`dist/module.js` is byte-identical** — it leaves
@@ -47,6 +58,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The home page was running two of its own illustrative snippets as live
+  examples**, and had been for as long as those fences existed. CLAUDE.md records
+  that `html`/`css`/`js`/`ts` fences execute and that a display-only language
+  does not, which is why the README's markup snippets use `xml` — but on
+  tosijs-ui 1.16.41 an `xml` fence whose content is markup was executed anyway,
+  so the page injected an illustrative `<style>` into itself and rendered a bare
+  `<ul class="editor-table">` as a running example. Measured by flipping the
+  dependency back and counting: three examples on 1.16.41, one on 1.20.2.
+  `browser-tests/doc-fences.test.ts` now asserts the example COUNT per page —
+  the lane was green throughout, because "no fence fails" cannot see a fence
+  that became an example — and `bun run falsify` has a browser-lane entry that
+  flips a fence's language to prove the count can fail.
 - `bin/site.ts --record-sizes` now stamps the version into `dist-sizes.json`.
   Without it release-doctor's staleness check degrades to "the file exists" and
   reports PASS while saying staleness is unchecked.
