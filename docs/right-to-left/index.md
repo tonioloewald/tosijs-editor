@@ -1,3 +1,5 @@
+<!--{ "description": "How this editor resolves selection, the caret and arrow keys in bidirectional text, where visual order and logical order disagree." }-->
+
 # Right-to-Left Text
 
 Bidirectional text is where an editor that fakes its own selection either works or

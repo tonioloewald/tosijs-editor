@@ -27,26 +27,28 @@
   <link rel="stylesheet" href="doc-system.css?v=c79e02f8bb38" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Right-to-Left Text — tosijs-styled-editor</title>
-  <meta name="description" content="Bidirectional text is where an editor that fakes its own selection either works or falls over. Selection here is resolved by measuring with Ranges — the…" />
+  <meta name="description" content="How this editor resolves selection, the caret and arrow keys in bidirectional text, where visual order and logical order disagree." />
   <link rel="canonical" href="https://editor.tosijs.net/right-to-left/" />
   <link rel="alternate" type="text/markdown" href="index.md" title="Right-to-Left Text — tosijs-styled-editor (markdown)" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="tosijs-styled-editor" />
   <meta property="og:title" content="Right-to-Left Text — tosijs-styled-editor" />
-  <meta property="og:description" content="Bidirectional text is where an editor that fakes its own selection either works or falls over. Selection here is resolved by measuring with Ranges — the…" />
+  <meta property="og:description" content="How this editor resolves selection, the caret and arrow keys in bidirectional text, where visual order and logical order disagree." />
   <meta property="og:url" content="https://editor.tosijs.net/right-to-left/" />
   <meta property="og:image" content="https://editor.tosijs.net/tosijs-editor.svg" />
   <meta property="og:image:alt" content="Right-to-Left Text — tosijs-styled-editor" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://editor.tosijs.net/tosijs-editor.svg" />
   <meta name="twitter:image:alt" content="Right-to-Left Text — tosijs-styled-editor" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Right-to-Left Text","description":"Bidirectional text is where an editor that fakes its own selection either works or falls over. Selection here is resolved by measuring with Ranges — the…","url":"https://editor.tosijs.net/right-to-left/","inLanguage":"en","image":"https://editor.tosijs.net/tosijs-editor.svg","dateModified":"2026-09-12T23:13:42+03:00","isPartOf":{"@type":"WebSite","name":"tosijs-styled-editor","url":"https://editor.tosijs.net/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Right-to-Left Text","description":"How this editor resolves selection, the caret and arrow keys in bidirectional text, where visual order and logical order disagree.","url":"https://editor.tosijs.net/right-to-left/","inLanguage":"en","image":"https://editor.tosijs.net/tosijs-editor.svg","dateModified":"2026-12-04T21:07:10.795Z","isPartOf":{"@type":"WebSite","name":"tosijs-styled-editor","url":"https://editor.tosijs.net/"}}</script>
   <link rel="icon" href="tosijs-editor.svg" />
 <style>tosijs-styled-editor {  --editor-surface: var(--tosi-bg, Canvas);  --editor-text: var(--tosi-text, CanvasText);  height: 100%;  border: 1px solid var(--editor-edge);  border-radius: 6px;  overflow: hidden;}.preview.preview { padding: 0 }</style><script>globalThis.__TJS_LOCAL_BASE="/tjs/"</script>
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=3ebeb73f612e" config="{&quot;projectName&quot;:&quot;tosijs-styled-editor&quot;,&quot;projectLinks&quot;:{&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-editor&quot;},&quot;logo&quot;:&quot;/tosijs-editor.svg&quot;,&quot;ebooks&quot;:[]}" localized="localized-strings.txt">
+  <tosi-doc-system docs="docs.json?v=b347ac6ce2cb" config="{&quot;projectName&quot;:&quot;tosijs-styled-editor&quot;,&quot;projectLinks&quot;:{&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-editor&quot;},&quot;logo&quot;:&quot;/tosijs-editor.svg&quot;,&quot;ebooks&quot;:[]}" localized="localized-strings.txt">
   <article class="doc-content" data-doc="right-to-left.md">
+<!--{ "description": "How this editor resolves selection, the caret and arrow keys in bidirectional text, where visual order and logical order disagree." }-->
+
 <h1 id="right-to-left-text">Right-to-Left Text</h1>
 <p>Bidirectional text is where an editor that fakes its own selection either works or
 falls over. Selection here is resolved by measuring with Ranges — the document is

@@ -50,6 +50,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `dist/index.js` grows 83.1 → 84.4 kB gzip (+1.3 kB) and `dist/module.js` does
   not change, since its peers are external.
 - `tosijs` refreshed within its existing range, 1.10.10 → 1.10.13.
+- **The site config sets `strict: true`**, so the doc system's warnings fail the
+  build instead of scrolling past. CLAUDE.md's first doc-system trap is that
+  `bundleEntry` REPLACES tosijs-ui's `iife.js`, so a bundle that forgets to
+  register `<tosi-doc-system>` or `<tosi-example>` ships every page as inert
+  prerendered markup with no error at all; `strict` is what turns that into
+  exit 1. It also makes the duplicate-CodeMirror check fatal — `buildSite` only
+  does that under `bundleEntry && strict` — which matters because that install
+  has now happened twice here, once per tosijs-ui upgrade, each time caught by a
+  human reading a warning in a build that exited 0. Verified by removing the
+  registration: the build fails and restores the previous `docs/`.
+  README.md and `src/docs/right-to-left.md` gained explicit `description`
+  metadata, since the page-metadata warnings are fatal under `strict` too.
 - `dist/index.js` (the IIFE, which bundles its peers) grows **79.6 → 82.8 kB
   gzipped, +3.2 kB (+4.0%)** from the tosijs-ui upgrade, measured against a
   build of the previous tree. **`dist/module.js` is byte-identical** — it leaves

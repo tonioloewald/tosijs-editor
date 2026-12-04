@@ -20,6 +20,6 @@ don't clobber each other; the `iframe` attribute isolates DOM/CSS, not state.
 
 ## Docs
 
-- [A Rich Text Editor Component](https://editor.tosijs.net/index.md): A pure web-component. What it does not use
+- [A Rich Text Editor Component](https://editor.tosijs.net/index.md): A rich text editor web component: no contentEditable, no execCommand, no browser selection APIs — pure DOM and Range measurement.
 - [<tosijs-styled-editor>](https://editor.tosijs.net/tosijs-styled-editor/index.md): <tosijs-styled-editor> is a rich text editor web component that does not use contentEditable, execCommand, or browser selection/range APIs.
-- [Right-to-Left Text](https://editor.tosijs.net/right-to-left/index.md): Bidirectional text is where an editor that fakes its own selection either works or falls over. Selection here is resolved by measuring with Ranges — the…
+- [Right-to-Left Text](https://editor.tosijs.net/right-to-left/index.md): How this editor resolves selection, the caret and arrow keys in bidirectional text, where visual order and logical order disagree.

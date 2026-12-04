@@ -51,6 +51,42 @@ export default defineSiteConfig({
 
   // Registers <tosijs-styled-editor> so live examples in the docs actually run
   bundleEntry: 'demo/index.ts',
+  /*
+  Make the doc system's warnings FAIL the build.
+
+  CLAUDE.md's first doc-system trap is that `bundleEntry` REPLACES tosijs-ui's
+  `iife.js` rather than extending it, so a bundle that forgets to register
+  `<tosi-doc-system>` or `<tosi-example>` leaves every page as inert
+  prerendered markup — no header, no menu, no live examples, and no error. That
+  is the exact class `strict` turns into a failed build, along with live
+  `tjs`/`ts` examples silently falling back to a CDN copy at tosijs-ui's pinned
+  version instead of ours, and the page-metadata warnings.
+
+  It also makes the DUPLICATE CODEMIRROR check fatal, which `buildSite` only
+  does under `bundleEntry && strict`: two copies of `@codemirror/state` or
+  `/view` blank every `<tosi-code>` because extensions are matched by identity,
+  and nothing else says so. That install has happened twice here, once per
+  tosijs-ui upgrade, each time caught by reading a warning in a build that
+  exited 0 — which is not a gate, it is a habit.
+
+  Each of these warns rather than failing by default because each is a
+  legitimate thing to do deliberately. This project never does any of them
+  deliberately, which is the documented condition for setting this.
+
+  VERIFIED, not assumed: with `tosiDocSystem` removed from `demo/index.ts` the
+  build now exits 1 ("This fails the build because the site config sets
+  `strict: true`") and restores the previous `docs/`, where before it warned and
+  shipped. Removing only the `liveExample` import proves nothing, by the way —
+  the bundle comes out byte-identical, because `doc-system` imports
+  `live-example` itself.
+
+  The cost: the page-metadata warnings are fatal too, so a new page without a
+  title or a 70–155 character description stops the build until it has one.
+  That is why README.md and src/docs/right-to-left.md now carry explicit
+  `description` metadata instead of letting it be derived from a first
+  paragraph.
+  */
+  strict: true,
   checkExamples: {
     contextKeys: ['tosijs', 'tosijs-ui', 'tosijs-styled-editor'],
   },

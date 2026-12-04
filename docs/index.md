@@ -1,4 +1,4 @@
-<!--{ "pin": "top" }-->
+<!--{ "pin": "top", "description": "A rich text editor web component: no contentEditable, no execCommand, no browser selection APIs \u2014 pure DOM and Range measurement." }-->
 
 # A Rich Text Editor Component
 
