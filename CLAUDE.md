@@ -414,6 +414,32 @@ allowlist** of globals (`windowProps`) onto `globalThis`. If a test fails with
 doc comments and markdown; and some things are verifiable in neither and must be
 driven by hand via `bun start`.
 
+**That third lane is a LIST now, not a habit** — `bin/manual-checks.ts`, posted
+with `bun run checklist`. It had no list, no record and no gate, so the touch
+work in 0.6.0 and 0.7.0 was verified on a real iPhone by the owner twice and
+what was checked each time survives only as a sentence in `reviews/AAR.md`. A
+manual check nobody wrote down is re-invented every release and silently
+shrinks. tosijs-ui 1.19.0 gave it a mechanism: post the list, every page the
+dev server serves shows a badge ("11 checks waiting"), the reader answers each
+item 👍/👎 with a comment from whatever device they are holding — a phone over
+the tunnel included — and each verdict carries an SVG schematic of the page as
+they saw it.
+
+```bash
+bun start                    # the badge only shows on a dev server
+bun run checklist            # post the list
+bun run checklist:status     # the answers so far
+bun run checklist:wait       # blocks; exit 0 all passed, 1 any failed, 2 timeout
+```
+
+**What belongs in it** is the part worth guarding: not "things that are hard to
+test" but things no engine can answer — whether a 44px target is reachable with
+a thumb, whether Arabic looks like writing, whether an icon is legible in dark
+mode. Each item names why it cannot be automated, and if you cannot write that
+reason the item belongs in `bun test` or `browser-tests/` instead. It is not in
+the release gate; `checklist:wait`'s exit code is CI-shaped, so adding it is a
+one-line decision whenever the owner wants the tag to depend on an answer.
+
 **The fences are gated now, and that was the point.** They were in NO gate —
 release-doctor discovers `test`/`test:*` scripts and a fence ran only when a human
 opened the page — while *documentation asserting the opposite of the code held the

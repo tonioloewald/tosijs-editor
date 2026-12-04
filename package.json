@@ -45,7 +45,10 @@
     "test:browser": "bun bin/test-browser.ts",
     "dev:stop": "bun bin/dev-stop.ts",
     "release:ready": "bun ../tosijs-coding-practices/tools/attest.ts",
-    "falsify": "bun bin/falsify.ts"
+    "falsify": "bun bin/falsify.ts",
+    "checklist": "bun bin/manual-checks.ts | tosijs-checklist post -",
+    "checklist:status": "tosijs-checklist status",
+    "checklist:wait": "tosijs-checklist wait"
   },
   "releaseDoctor": {
     "attestedLanes": [

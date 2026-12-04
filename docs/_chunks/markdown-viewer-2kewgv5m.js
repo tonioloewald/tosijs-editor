@@ -3,3 +3,4 @@ import{v,c,p,E,Ce}from"../hydrate-sgberftm.js";var a=8;function h(e,s,t=new Set)
 `+i;else t.push(i)}return t},[]);this.#t(s.map((t)=>t.startsWith("<")&&t.endsWith(">")?t:p(t,this.options)).join(""))}else this.#t(p(e,this.options));this.didRender()}}var d=l.elementCreator();var w=E(d,"xinMd","tosiMd");export{d as tosiMd};
 
 //# debugId=ACCAE9232B82D19E64756E2164756E21
+//# sourceMappingURL=markdown-viewer-2kewgv5m.js.map
