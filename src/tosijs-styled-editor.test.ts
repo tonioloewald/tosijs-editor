@@ -2437,6 +2437,89 @@ describe('TosijsStyledEditor', () => {
       expect(el.parts.doc.innerHTML).toContain('Changed')
     })
   })
+
+  /*
+  MOVING THE EDITOR (board #4737).
+
+  `connectedCallback` runs on every insertion, and it used to hold the whole of
+  construction, so re-parenting the editor built a second of everything and left
+  the first set in the document: `value` grew ~750 characters per move, the
+  stale `.touch-affordances` div serialized into it, the new bounds pair landed
+  INSIDE that stale div (the initial-bounds query matches a `div`), and
+  `updateUndo('init')` wiped the undo history.
+
+  The last test here is the one that guards the TEMPTING WRONG FIX — wrapping
+  the whole callback in `if (!this.isInitialized)`. That stops the growth and
+  leaves a moved editor dead to the mouse, because `disconnectedCallback`
+  removed the Selectable's listeners on the way out and nothing puts them back.
+  */
+  describe('moving the editor in the DOM', () => {
+    const move = (el: HTMLElement): void => {
+      const elsewhere = document.createElement('div')
+      document.body.appendChild(elsewhere)
+      elsewhere.appendChild(el) // disconnect + connect
+      container.appendChild(el) // and back
+      elsewhere.remove()
+    }
+
+    test('leaves value and the editor own chrome alone', () => {
+      const el = tosijsStyledEditor({
+        value: '<p>one</p><p>two</p>',
+      }) as TosijsStyledEditor
+      container.appendChild(el)
+
+      const before = el.value
+      const blocksBefore = el.parts.doc.children.length
+      move(el)
+
+      expect(el.value).toBe(before)
+      expect(el.parts.doc.children.length).toBe(blocksBefore)
+      expect(
+        el.parts.doc.querySelectorAll('.touch-affordances').length
+      ).toBe(1)
+      expect(el.parts.doc.querySelectorAll('.sel-start').length).toBe(1)
+      expect(el.parts.doc.querySelectorAll('.sel-end').length).toBe(1)
+      expect(
+        el.shadowRoot!.querySelectorAll('.touch-lozenge').length
+      ).toBe(1)
+      // The bounds belong in the text, never inside the affordances div.
+      expect(el.parts.doc.querySelector('.touch-affordances .sel-start')).toBe(
+        null
+      )
+    })
+
+    test('keeps the undo history', () => {
+      const el = tosijsStyledEditor({
+        value: '<p>Original</p>',
+      }) as TosijsStyledEditor
+      container.appendChild(el)
+
+      el.parts.doc.innerHTML = '<p>Changed</p>'
+      el.updateUndo('new')
+
+      move(el)
+
+      el.updateUndo('undo')
+      expect(el.parts.doc.innerHTML).toContain('Original')
+    })
+
+    test('leaves the selection listeners attached', () => {
+      const el = tosijsStyledEditor({
+        value: '<p>one</p>',
+      }) as TosijsStyledEditor
+      container.appendChild(el)
+      move(el)
+
+      // happy-dom has no `Touch` constructor; the handler reads only `touches`.
+      const evt = new Event('touchstart', { bubbles: true, cancelable: true })
+      Object.defineProperty(evt, 'touches', {
+        value: [{ clientX: 5, clientY: 5 }],
+      })
+      el.parts.doc.querySelector('p')!.dispatchEvent(evt)
+
+      expect(el.selectable.touchMode).toBe(true)
+    })
+  })
 })
 
 /**

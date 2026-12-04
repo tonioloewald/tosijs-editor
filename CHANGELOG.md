@@ -50,6 +50,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `bin/site.ts --record-sizes` now stamps the version into `dist-sizes.json`.
   Without it release-doctor's staleness check degrades to "the file exists" and
   reports PASS while saying staleness is unchecked.
+- **Moving the editor in the DOM no longer writes its own UI into the document**
+  (board #4737). `connectedCallback` runs on every insertion and held the whole
+  of construction, so re-parenting the editor — a tabbed panel that moves its
+  panes, a drag-to-reorder list, any `appendChild` onto a different container —
+  built a second `Selectable`, a second bounds pair, a second
+  `.touch-affordances` div and a second lozenge, and left the first set in the
+  document. `value` grew by ~750 characters per move, so an app that re-parents
+  the editor saved the editor's chrome as content. Two consequences were worse
+  than the growth: `docHTML` detaches only the NEWEST affordances div, so every
+  earlier one serialized into `value`, and the initial-bounds query matches a
+  `div`, so the second connect parked the caret markers inside the stale
+  affordances. A move also ran `updateUndo('init')`, discarding the undo
+  history. Construction is now `build()`, once per element, and the
+  per-connection wiring is `attach()`/`detach()`, which stay symmetric;
+  `Selectable` gained a public `attach()` as `destroy()`'s inverse. Guarded by
+  three unit tests and two `bun run falsify` entries, the second of which
+  (`a re-inserted editor is wired to the document again`) exists because the
+  tempting fix — guarding the whole callback — stops the growth and leaves a
+  moved editor dead to mouse and touch.
 - The affordance browser lane sized the HOST to 460px and waited for
   `[part="doc"]` to clear a hardcoded 300px — true only while tosijs-ui's
   menubar and toolbar stayed under 160px. At 1.16.41 the chrome is ~190px and

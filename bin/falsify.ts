@@ -369,6 +369,26 @@ const MUTATIONS: Mutation[] = [
     replace: `    for (const r of Array.from([range.getBoundingClientRect()])) {`,
     expect: ['wrapped anchor word'],
   },
+  {
+    // Construction in `connectedCallback` is the whole of #4737: the callback
+    // runs on every insertion, so a re-parented editor built a second of
+    // everything and wrote the first set into the document.
+    name: 'construction happens once per element, not once per insertion',
+    file: 'src/tosijs-styled-editor.ts',
+    find: `    if (!this.isInitialized) this.build()`,
+    replace: `    this.build()`,
+    expect: ['chrome alone', 'keeps the undo history'],
+  },
+  {
+    // And the tempting fix for that one, which stops the growth by never
+    // re-wiring anything: a moved editor is then dead to mouse and touch,
+    // because `detach()` took the Selectable's listeners off on the way out.
+    name: 'a re-inserted editor is wired to the document again',
+    file: 'src/tosijs-styled-editor.ts',
+    find: `    this.selectable.attach()`,
+    replace: ``,
+    expect: ['selection listeners attached'],
+  },
 ]
 
 const filter = process.argv[2]

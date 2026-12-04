@@ -2113,9 +2113,46 @@ export class TosijsStyledEditor extends WebComponent<EditableParts> {
     this.value = ''
   }
 
+  /*
+  A custom element's connectedCallback runs on EVERY insertion, and ALL of this
+  used to be in it, written as if it were a constructor. So moving the editor —
+  a tabbed panel that re-parents its panes, a drag-to-reorder list, an
+  `appendChild` onto a different container — ran the whole of it again: a second
+  `Selectable` over the same document, a second bounds pair appended to the
+  first block, a second `.touch-affordances` div appended to the doc, a second
+  lozenge in the shadow root, and a second `updateUndo('init')` that threw the
+  undo history away. None of the first set was removed, so `value` grew by ~750
+  characters per move and the editor saved its own UI into the host's content
+  (board #4737).
+
+  Two details made it worse than the growth. `docHTML` detaches
+  `this.touchAffordances`, which by then named the NEWEST div — so every earlier
+  one serialized into `value`, which is exactly the leak the lozenge was moved
+  out of the doc to fix, arriving by another route. And the initial-bounds query
+  (`p,h1,…,div,…`) matched the stale affordances DIV before any paragraph, so
+  the second connect parked the caret markers inside UI chrome.
+
+  The two jobs are separate now and the names say which is which. `build()` is
+  construction and runs ONCE per element. `attach()`/`detach()` are per
+  connection and must stay SYMMETRIC: everything `detach()` tears down is
+  re-made by `attach()`, and anything never torn down belongs in `build()`.
+  Putting a new listener or observer in `build()` because "it only needs doing
+  once" is the mistake this comment exists to stop — it needs doing once per
+  CONNECTION, and a moved editor has more than one.
+  */
   connectedCallback(): void {
     super.connectedCallback()
+    if (!this.isInitialized) this.build()
+    this.attach()
+  }
 
+  disconnectedCallback(): void {
+    super.disconnectedCallback()
+    this.detach()
+  }
+
+  /** Build the editor's own structure. Once per element, never on a re-insert. */
+  private build(): void {
     const { doc } = this.parts
 
     // Initialize doc content from: 1) pre-set value, 2) light DOM children
@@ -2248,45 +2285,6 @@ export class TosijsStyledEditor extends WebComponent<EditableParts> {
 
     this.selectable.focusTarget = this.parts.caret
     this.selectable.onBoundsChanged = () => this.syncCaret()
-    this.syncCaret()
-
-    // The overlay is positioned in VIEWPORT coordinates, so anything that moves
-    // the text without changing the bounds strands it — scrolling the document
-    // left the caret painted where the text used to be. Neither of these fires
-    // onBoundsChanged, so they have to repaint it themselves.
-    // The overlay and the touch affordances are DERIVED VIEWS: they hold no
-    // state, they measure the document and repaint. So they must be driven by
-    // every signal that moves text, not recomputed after the actions we happen
-    // to think of — that is what stranded the caret on scroll, and froze it at
-    // a stale position before that. ResizeObserver catches the rest: container
-    // resizes, a late font load, and the padding transition under the touch
-    // affordances (measured: 5 callbacks across that 0.15s transition, so the
-    // affordances track it continuously instead of waiting a guessed 160ms —
-    // that count was measured in a HEIGHT-CONSTRAINED host; see the two
-    // observations below for why the box being watched matters).
-    // Capture phase: `scroll` does not bubble, so a bubble-phase listener on
-    // the doc would miss any scrollable element INSIDE it (a wide table, a
-    // code block). Nothing scrolls in there today; this keeps it true later.
-    this.parts.doc.addEventListener('scroll', this.handleGeometryChange, {
-      capture: true,
-      passive: true,
-    })
-    window.addEventListener('resize', this.handleGeometryChange, {
-      passive: true,
-    })
-    this.geometryObserver = new ResizeObserver(this.handleGeometryChange)
-    // TWO observations, because which box changes depends on the host's layout
-    // and the documented default is the one the content-box alone misses:
-    //   height-constrained host -> padding shrinks the doc's CONTENT box
-    //   auto-height host        -> padding grows the BORDER box and the host
-    //                              with it, leaving the content box unchanged
-    // Observing only the content box worked in the project's own examples
-    // solely because the site config forces `height: 100%`; in the README's
-    // markup the observer never fired and the touch affordances stranded.
-    // Re-observing the SAME element would replace the first observation, so
-    // these must be two different elements.
-    this.geometryObserver.observe(this.parts.doc, { box: 'content-box' })
-    this.geometryObserver.observe(this, { box: 'border-box' })
 
     this.applyWidgets()
 
@@ -2336,8 +2334,60 @@ export class TosijsStyledEditor extends WebComponent<EditableParts> {
     }
   }
 
-  disconnectedCallback(): void {
-    super.disconnectedCallback()
+  /**
+   * Wire the editor to the document it is now in. Once per CONNECTION, so
+   * everything here is either idempotent or re-made from scratch.
+   */
+  private attach(): void {
+    // `destroy()`'s inverse, on the Selectable built in `build()`. Re-attaching
+    // rather than constructing a second one is the whole point: a new
+    // Selectable over the same doc left the old one's listeners live and its
+    // bounds markers in the text.
+    this.selectable.attach()
+
+    this.syncCaret()
+
+    // The overlay is positioned in VIEWPORT coordinates, so anything that moves
+    // the text without changing the bounds strands it — scrolling the document
+    // left the caret painted where the text used to be. Neither of these fires
+    // onBoundsChanged, so they have to repaint it themselves.
+    // The overlay and the touch affordances are DERIVED VIEWS: they hold no
+    // state, they measure the document and repaint. So they must be driven by
+    // every signal that moves text, not recomputed after the actions we happen
+    // to think of — that is what stranded the caret on scroll, and froze it at
+    // a stale position before that. ResizeObserver catches the rest: container
+    // resizes, a late font load, and the padding transition under the touch
+    // affordances (measured: 5 callbacks across that 0.15s transition, so the
+    // affordances track it continuously instead of waiting a guessed 160ms —
+    // that count was measured in a HEIGHT-CONSTRAINED host; see the two
+    // observations below for why the box being watched matters).
+    // Capture phase: `scroll` does not bubble, so a bubble-phase listener on
+    // the doc would miss any scrollable element INSIDE it (a wide table, a
+    // code block). Nothing scrolls in there today; this keeps it true later.
+    this.parts.doc.addEventListener('scroll', this.handleGeometryChange, {
+      capture: true,
+      passive: true,
+    })
+    window.addEventListener('resize', this.handleGeometryChange, {
+      passive: true,
+    })
+    this.geometryObserver = new ResizeObserver(this.handleGeometryChange)
+    // TWO observations, because which box changes depends on the host's layout
+    // and the documented default is the one the content-box alone misses:
+    //   height-constrained host -> padding shrinks the doc's CONTENT box
+    //   auto-height host        -> padding grows the BORDER box and the host
+    //                              with it, leaving the content box unchanged
+    // Observing only the content box worked in the project's own examples
+    // solely because the site config forces `height: 100%`; in the README's
+    // markup the observer never fired and the touch affordances stranded.
+    // Re-observing the SAME element would replace the first observation, so
+    // these must be two different elements.
+    this.geometryObserver.observe(this.parts.doc, { box: 'content-box' })
+    this.geometryObserver.observe(this, { box: 'border-box' })
+  }
+
+  /** Undo `attach()`. Every line here has its pair above. */
+  private detach(): void {
     this.selectable?.destroy()
     this.parts?.doc?.removeEventListener('scroll', this.handleGeometryChange, {
       capture: true,

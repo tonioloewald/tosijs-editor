@@ -304,7 +304,7 @@ export class Selectable {
 
   constructor(root: HTMLElement) {
     this.root = root
-    this.setup()
+    this.attach()
   }
 
   private lastHovered: Element | null = null
@@ -320,7 +320,19 @@ export class Selectable {
   private pendingCollapse: { x: number; y: number; target: Element } | null =
     null
 
-  private setup(): void {
+  /**
+   * Add the listeners. `destroy()`'s inverse, and callable again AFTER it — the
+   * component re-attaches here when it is moved in the DOM, instead of
+   * constructing a second Selectable over the same document. It used to do the
+   * latter, which left the first one's listeners live on the doc element (it
+   * travels inside the shadow root, so nothing detaches them) and its bounds
+   * markers in the text (board #4737).
+   *
+   * Idempotent either way: every listener is a bound field registered with the
+   * same options, and `addEventListener` ignores a repeat of the same
+   * (type, listener, capture) triple.
+   */
+  attach(): void {
     allowSelection(this.root, false)
     this.root.addEventListener('mousemove', this.handleMouseMove)
     this.root.addEventListener('mousedown', this.handleMouseDown)
