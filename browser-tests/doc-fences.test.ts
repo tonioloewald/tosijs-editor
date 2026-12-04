@@ -48,15 +48,16 @@ const ENGINE = process.env.ENGINE ?? 'webkit'
  *
  * The count is asserted because "no fence fails" cannot see a fence that
  * stopped being a fence, or one that started being one. Measured on tosijs-ui
- * 1.16.41, `/` had THREE examples: the intended live editor, plus two `xml`
- * fences whose content is markup — the `<style>` snippet and the grid-table
- * snippet — which the doc system was executing. This repo chose `xml`
- * specifically because CLAUDE.md records that `html`/`css`/`js`/`ts` execute and
- * a display-only language does not, so the home page was injecting an
- * illustrative `<style>` into itself and rendering a bare `<ul>` as a live
- * example, which is precisely the trap the convention exists to avoid.
- * tosijs-ui 1.20.0 reads fences with the page's own renderer and `xml` is now
- * inert, so the count is 1. **The whole lane was green through all of it.**
+ * 1.16.41, `/` had THREE examples where it should have one: the intended live
+ * editor, plus the CSS body of the `<style>` inside an `xml` fence and the
+ * `style="grid-template-columns: …"` attribute inside another.
+ *
+ * Not because `xml` executed — it never did. Prism marks embedded CSS with
+ * nested `token language-css` spans, and `insertExamples` took any
+ * `language-*` element for a fence, so a static markup sample carrying a style
+ * was chopped into extra CSS examples (fixed upstream in 1.17.6, reported from
+ * tosijs-product). **The whole lane was green through all of it**, because
+ * nothing here counted anything.
  *
  * So: a number here changing is not a nuisance, it is the signal. Update it
  * deliberately, in the same commit as the doc change that moves it.

@@ -383,10 +383,13 @@ const MUTATIONS: Mutation[] = [
     /*
     A DISPLAY-ONLY fence must stay display-only, and only the browser can say
     so: examples are inserted client-side, so a parse of the built output finds
-    nothing. tosijs-ui 1.16.41 executed `xml` fences whose content is markup,
-    which put two stray live examples on the home page — one of them injecting
-    an illustrative `<style>` into the page — with this lane fully green,
-    because "no fence fails" cannot see a fence that became an example.
+    nothing. On tosijs-ui 1.16.41 the home page carried two live examples it
+    never meant to have — the CSS inside two `xml` fences, taken for fences of
+    their own because Prism marks embedded CSS with nested `language-css` spans
+    (fixed upstream in 1.17.6) — with this lane fully green, because "no fence
+    fails" cannot see a fence that became an example. This mutation is the other
+    direction, and the one a doc edit can actually cause: an `html` fence where
+    an `xml` one was meant.
     */
     name: 'a display-only fence does not become a live example',
     file: 'README.md',

@@ -70,40 +70,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **The home page was running two of its own illustrative snippets as live
-  examples**, and had been for as long as those fences existed. CLAUDE.md records
-  that `html`/`css`/`js`/`ts` fences execute and that a display-only language
-  does not, which is why the README's markup snippets use `xml` — but on
-  tosijs-ui 1.16.41 an `xml` fence whose content is markup was executed anyway,
-  so the page injected an illustrative `<style>` into itself and rendered a bare
-  `<ul class="editor-table">` as a running example. Measured by flipping the
-  dependency back and counting: three examples on 1.16.41, one on 1.20.2.
+- **The home page carried two live examples it never meant to have**, and had
+  for as long as those fences existed. It should have exactly one: the editor.
+  The extras were the CSS body of the `<style>` inside an `xml` fence and the
+  `style="grid-template-columns: …"` attribute inside another — not because
+  `xml` executed, which it never did, but because Prism marks embedded CSS with
+  nested `token language-css` spans and `insertExamples` took any `language-*`
+  element for a fence, chopping a static markup sample that carries a style into
+  extra CSS examples. tosijs-ui 1.17.6 takes only a fence's own
+  `<pre> > <code>`. Measured by flipping the dependency back and counting:
+  three examples on 1.16.41, one on 1.20.2.
   `browser-tests/doc-fences.test.ts` now asserts the example COUNT per page —
   the lane was green throughout, because "no fence fails" cannot see a fence
   that became an example — and `bun run falsify` has a browser-lane entry that
   flips a fence's language to prove the count can fail.
-- `bin/site.ts --record-sizes` now stamps the version into `dist-sizes.json`.
-  Without it release-doctor's staleness check degrades to "the file exists" and
-  reports PASS while saying staleness is unchecked.
-- **Moving the editor in the DOM no longer writes its own UI into the document**
-  (board #4737). `connectedCallback` runs on every insertion and held the whole
-  of construction, so re-parenting the editor — a tabbed panel that moves its
-  panes, a drag-to-reorder list, any `appendChild` onto a different container —
-  built a second `Selectable`, a second bounds pair, a second
-  `.touch-affordances` div and a second lozenge, and left the first set in the
-  document. `value` grew by ~750 characters per move, so an app that re-parents
-  the editor saved the editor's chrome as content. Two consequences were worse
-  than the growth: `docHTML` detaches only the NEWEST affordances div, so every
-  earlier one serialized into `value`, and the initial-bounds query matches a
-  `div`, so the second connect parked the caret markers inside the stale
-  affordances. A move also ran `updateUndo('init')`, discarding the undo
-  history. Construction is now `build()`, once per element, and the
-  per-connection wiring is `attach()`/`detach()`, which stay symmetric;
-  `Selectable` gained a public `attach()` as `destroy()`'s inverse. Guarded by
-  three unit tests and two `bun run falsify` entries, the second of which
-  (`a re-inserted editor is wired to the document again`) exists because the
-  tempting fix — guarding the whole callback — stops the growth and leaves a
-  moved editor dead to mouse and touch.
 - **The affordance lane was measuring a lozenge that was off-screen**, and the
   tosijs-ui upgrade is what exposed it. `the lozenge's y depends on the
   selection` began failing about two runs in three, with a 'top'-band lozenge at
