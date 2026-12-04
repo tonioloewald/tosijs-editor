@@ -15,7 +15,7 @@
         "playwright": "^1.63.0",
         "prettier": "^2",
         "tjs-lang": "^0.13.1",
-        "tosijs": "^1.10.9",
+        "tosijs": "^1.10.13",
         "tosijs-ui": "^1.16.41",
         "typescript": "^5.9.3",
       },
@@ -26,7 +26,7 @@
     },
   },
   "overrides": {
-    "ws": "^8.21.0",
+    "ws": "^8.23.0",
   },
   "packages": {
     "@codemirror/autocomplete": ["@codemirror/autocomplete@6.20.3", "", { "dependencies": { "@codemirror/language": "^6.0.0", "@codemirror/state": "^6.0.0", "@codemirror/view": "^6.17.0", "@lezer/common": "^1.0.0" } }, "sha512-tlosUqb+3BbxCxZdu4tKeRghPFC+QM7q4X5YhKV2eCmPG+1r2F3f4AaSz5sCrFqUtX4Jh20VFTKecl16MgiV9g=="],
@@ -111,7 +111,7 @@
 
     "tjs-lang": ["tjs-lang@0.13.11", "", { "dependencies": { "acorn": "^8.15.0", "acorn-loose": "^8.5.2", "acorn-walk": "^8.3.4", "tosijs-schema": "^1.5.1" }, "peerDependencies": { "@codemirror/autocomplete": "^6.0.0", "@codemirror/lang-javascript": "^6.0.0", "@codemirror/language": "^6.0.0", "@codemirror/state": "^6.0.0", "@codemirror/view": "^6.0.0" }, "optionalPeers": ["@codemirror/autocomplete", "@codemirror/lang-javascript", "@codemirror/language", "@codemirror/state", "@codemirror/view"], "bin": { "tjs": "src/cli/tjs.ts", "tjsx": "src/cli/tjsx.ts", "tjs-playground": "src/cli/playground.ts", "create-tjs-app": "src/cli/create-app.ts", "ajs-install-vscode": "bin/install-vscode.sh", "ajs-install-cursor": "bin/install-cursor.sh" } }, "sha512-Va2WdD97iKmQc893vJSAeEbhhvrT8jgtAePQsDS+HSF2AYJuFm0dUsds1Zt0VC+llb7OZWYLlBfNlUr85MCQOQ=="],
 
-    "tosijs": ["tosijs@1.10.10", "", { "bin": { "tosijs": "dist/cli.mjs" } }, "sha512-nsFcBgRvhkNVGwcZUTsKw2H2s3vKo3HuztiMZe+SsF0m3Oh7hQ7uJtZlYMKbZzqfRUOTtuw1/0RUBZtV68p92A=="],
+    "tosijs": ["tosijs@1.10.13", "", { "bin": { "tosijs": "dist/cli.mjs" } }, "sha512-mNwTa02YkmWW736u2k0bjBtiDqDdxDzIvwMsM+nLhxlmqXLXotd+K5dHw3BCetmkPTl5rjTdWKTFr6SWTfYvbg=="],
 
     "tosijs-kilpi": ["tosijs-kilpi@1.0.0", "", {}, "sha512-To4x45fV19U9F+iRo/fBJ1HalMwMIF2or7VGJ4+CxRjCSZBJqKGJ8EoPVykuTWFXuavRQaTQEfIbszoqcVTRqA=="],
 
@@ -127,7 +127,7 @@
 
     "whatwg-mimetype": ["whatwg-mimetype@3.0.0", "", {}, "sha512-nt+N2dzIutVRxARx1nghPKGv1xHikU7HKdfafKkLNLindmPU/ch3U31NOCGGA/dmPcmb1VlofO0vnKAcsm0o/Q=="],
 
-    "ws": ["ws@8.21.3", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw=="],
+    "ws": ["ws@8.23.1", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA=="],
 
     "tosijs-ui/tosijs-kilpi": ["tosijs-kilpi@1.0.1", "", {}, "sha512-WaYFCXNt63OJWo+ZXNuVM1S5YEytwHplLYq7Ez+dD0TmzJhHJnvpGigAN+CrupjJYRQSgcixrVK0o5IwuFX+FQ=="],
   }

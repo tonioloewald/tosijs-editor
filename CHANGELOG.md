@@ -25,6 +25,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tosijs` moved to `^1.10.9` for tosijs-ui's peer. **`peerDependencies` are
   unchanged** — `tosijs-ui: ^1.13.0` already admits 1.16.41, and nothing here
   shows consumers need a newer `tosijs`.
+- **`ws` override `^8.21.0` → `^8.23.0`**, clearing
+  [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)
+  (memory-exhaustion DoS via unbounded automatic pong responses, `>=8.0.0
+  <8.23.0`), which the build's audit gate had started failing on (board #4738).
+  Again **no released version of this package was affected**: `ws` arrives
+  through happy-dom, which is the unit-test runtime. The override existed
+  already and its range simply sat below the fix, so the lock resolved 8.21.3 —
+  a range wide enough to admit a patched release is not the same as a floor at
+  it. Now resolves 8.23.1. Provenance checked before taking it: 8.23.0 and
+  8.23.1 were published by `lpinca`, the same maintainer as the 8.21.x we were
+  already running.
 
 ### Changed
 

@@ -66,12 +66,12 @@
     "playwright": "^1.63.0",
     "prettier": "^2",
     "tjs-lang": "^0.13.1",
-    "tosijs": "^1.10.9",
+    "tosijs": "^1.10.13",
     "tosijs-ui": "^1.16.41",
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "ws": "^8.21.0"
+    "ws": "^8.23.0"
   },
   "dependencies": {
     "tosijs-kilpi": "^1.0.0"
