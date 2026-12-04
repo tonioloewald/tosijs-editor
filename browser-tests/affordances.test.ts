@@ -67,6 +67,13 @@ type Placement = {
   dot: { start: number; end: number }
   /** Every line of the selection inside the document's visible band? */
   inBand: boolean
+  /**
+   * …and the selection AND the lozenge inside the window. `inBand` is in doc
+   * coordinates and does not imply this; the lozenge is positioned in viewport
+   * coordinates and clamps to it, so without this every placement below can be
+   * satisfied by the same clamp.
+   */
+  inViewport: boolean
 }
 
 let browser: Browser
@@ -228,6 +235,21 @@ const place = async (
         inBand: lines.every(
           (l) => l.top >= docOut.top - 1 && l.bottom <= docOut.bottom + 1
         ),
+        /*
+        AND INSIDE THE VIEWPORT, which `inBand` does not imply. `inBand` is in
+        DOC coordinates; the lozenge is a sibling of the doc positioned in
+        VIEWPORT coordinates and clamped to it. So a doc sitting below the fold
+        satisfies `inBand` while every placement hits the same clamp — review
+        B-1's blindness exactly, one coordinate space over. It happened: the
+        1.20.2 upgrade added a webfont stylesheet to every page, the example
+        moved down, and `the lozenge's y depends on the selection` started
+        failing about two runs in three with a 'top' lozenge at y=743 in a
+        700px viewport, i.e. off-screen.
+        */
+        inViewport:
+          lines.every((l) => l.top >= 0 && l.bottom <= innerHeight) &&
+          lozenge.top >= 0 &&
+          lozenge.bottom <= innerHeight,
       } as any
     },
     { startChar, endChar, paragraph, band }
@@ -237,8 +259,20 @@ beforeAll(async () => {
   browser = await (ENGINE === 'chromium' ? chromium : webkit).launch()
   const ctx = await browser.newContext({
     ignoreHTTPSErrors: true,
-    // Phone-ish, so the flip cases are reachable without a 4000px document.
-    viewport: { width: 390, height: 700 },
+    /*
+    Phone-ish, so the flip cases are reachable without a 4000px document. The
+    WIDTH is what makes text wrap like a phone and is the part that matters.
+
+    The height was 700, and that was too small: the host is BAND_PX plus
+    tosijs-ui's menubar and toolbar (~190px at 1.20.2, and growing release by
+    release), inside a doc page with its own header above it, so the band could
+    not fit on screen at all — measured at 640…1100 in a 700px viewport. The
+    lozenge is positioned in viewport coordinates and clamps to it, so every
+    placement below was being compared against the same clamp. 900 is a real
+    phone (an iPhone 14 Pro Max is 430×932) and leaves room for chrome that is
+    not ours to control.
+    */
+    viewport: { width: 390, height: 900 },
   })
   page = await ctx.newPage()
   await page.goto(URL, { waitUntil: 'networkidle' })
@@ -299,6 +333,39 @@ beforeAll(async () => {
     { timeout: 5000 }
   )
 
+  /*
+  WAIT FOR THE FONTS, then put the editor IN THE VIEWPORT.
+
+  Both are load-bearing and neither was here. tosijs-ui 1.20.2 adds a Google
+  Fonts stylesheet to every page, so line metrics change when the webfont
+  arrives — which `networkidle` does not promise, making every measurement
+  below a race. And the example sits far enough down a doc page that the band
+  can be wholly below the fold, where the lozenge's placement clamps to the
+  viewport and stops tracking the selection at all.
+  */
+  await page.evaluate(() => document.fonts.ready.then(() => true))
+  // `scrollIntoView`, not `window.scrollTo`: the doc page scrolls an INNER
+  // element, so scrolling the window moved nothing and the first version of
+  // this check failed with the band still at 640…1100.
+  await page.evaluate(() => {
+    const ed = document.querySelector('tosijs-styled-editor') as HTMLElement
+    ed.scrollIntoView({ block: 'center' })
+  })
+  const onScreen = await page.evaluate(() => {
+    const ed = document.querySelector('tosijs-styled-editor') as any
+    const doc = ed.shadowRoot.querySelector('[part="doc"]')
+    const r = doc.getBoundingClientRect()
+    return { top: r.top, bottom: r.bottom, viewport: innerHeight }
+  })
+  if (onScreen.top < 0 || onScreen.bottom > onScreen.viewport)
+    throw new Error(
+      `the doc band is not inside the viewport (${JSON.stringify(
+        onScreen
+      )}) — ` +
+        'the lozenge is positioned in viewport coordinates and would clamp, ' +
+        'making every placement assertion below vacuous'
+    )
+
   // And the document must actually SCROLL inside it, or 'top'/'middle'/'bottom'
   // are the same place and every vertical claim below is vacuous.
   const scrolls = await page.evaluate(() => {
@@ -325,6 +392,7 @@ describe(`touch affordance geometry (${ENGINE})`, () => {
     expect(r.error).toBeUndefined()
     expect(r.lines.length).toBeGreaterThan(0)
     expect(r.inBand).toBe(true)
+    expect(r.inViewport).toBe(true)
     expect(r.lozenge.right - r.lozenge.left).toBeGreaterThan(0)
     expect(r.lozenge.bottom - r.lozenge.top).toBeGreaterThan(0)
     // 14px, not 44: the hit target stayed 44 and the painted circle shrank
@@ -349,6 +417,7 @@ describe(`touch affordance geometry (${ENGINE})`, () => {
     for (const r of [top, middle, bottom]) {
       expect(r.error).toBeUndefined()
       expect(r.inBand).toBe(true)
+      expect(r.inViewport).toBe(true)
     }
     const ys = [top.lozenge.top, middle.lozenge.top, bottom.lozenge.top]
     expect(new Set(ys).size).toBe(3)

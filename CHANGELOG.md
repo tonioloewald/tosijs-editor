@@ -104,6 +104,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`a re-inserted editor is wired to the document again`) exists because the
   tempting fix — guarding the whole callback — stops the growth and leaves a
   moved editor dead to mouse and touch.
+- **The affordance lane was measuring a lozenge that was off-screen**, and the
+  tosijs-ui upgrade is what exposed it. `the lozenge's y depends on the
+  selection` began failing about two runs in three, with a 'top'-band lozenge at
+  y=743 in a 700px viewport. The selection band satisfied `inBand` throughout,
+  because `inBand` is in DOCUMENT coordinates — while the lozenge is a sibling
+  of the doc positioned in VIEWPORT coordinates and clamped to it. So the band
+  sat at 640…1100 in a 700px window and every placement was being compared
+  against the same clamp: review B-1's blindness again, one coordinate space
+  over, in the lane written to close it. Three fixes, each the general form:
+  the probe now reports `inViewport` for the selection AND the lozenge and the
+  tests assert it; `beforeAll` waits for `document.fonts.ready`, since 1.20.2
+  adds a webfont stylesheet to every page and `networkidle` does not promise
+  the font has arrived; and the viewport is 390×900 rather than 390×700,
+  because the host is the band plus tosijs-ui's chrome and that chrome grows
+  with every release. It is scrolled with `scrollIntoView`, not
+  `window.scrollTo` — the doc page scrolls an inner element, so scrolling the
+  window moved nothing.
 - The affordance browser lane sized the HOST to 460px and waited for
   `[part="doc"]` to clear a hardcoded 300px — true only while tosijs-ui's
   menubar and toolbar stayed under 160px. At 1.16.41 the chrome is ~190px and
